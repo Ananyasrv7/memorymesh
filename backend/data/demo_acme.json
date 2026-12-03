@@ -1,0 +1,97 @@
+{
+  "name": "Acme Infra — conflicting knowledge feed",
+  "description": "Facts about Acme's infrastructure arrive over two months from sources of different reliability, sometimes out of order. Each step shows one MemoryMesh decision.",
+  "events": [
+    {
+      "step": 1, "title": "Wiki: api-prod runs Python 3.10", "expect": "ADD",
+      "fact": {"subject": "api-prod", "predicate": "python_version", "object": "3.10", "statement": "api-prod runs Python 3.10.",
+               "valid_from": "2026-06-01T00:00:00Z", "source": "Infra Wiki", "source_kind": "wiki", "trust": 0.9, "observed_at": "2026-10-01T09:00:00Z"}
+    },
+    {
+      "step": 2, "title": "Wiki: payments-service certified on that runtime", "expect": "ADD",
+      "fact": {"subject": "payments-service", "predicate": "certified_runtime", "object": "python 3.10 on api-prod",
+               "statement": "payments-service is certified to run on api-prod's Python 3.10 runtime.",
+               "valid_from": "2026-06-15T00:00:00Z", "source": "Infra Wiki", "source_kind": "wiki", "trust": 0.9, "observed_at": "2026-10-01T10:00:00Z",
+               "depends_on": [{"subject": "api-prod", "predicate": "python_version"}]}
+    },
+    {
+      "step": 3, "title": "Wiki: api-prod hosts payments-service", "expect": "ADD",
+      "fact": {"subject": "api-prod", "predicate": "hosts_service", "object": "payments-service", "cardinality": "multi",
+               "statement": "api-prod hosts payments-service.", "valid_from": "2026-06-15T00:00:00Z",
+               "source": "Infra Wiki", "source_kind": "wiki", "trust": 0.9, "observed_at": "2026-10-02T09:00:00Z"}
+    },
+    {
+      "step": 4, "title": "Wiki: api-prod also hosts auth-service", "expect": "COEXIST",
+      "fact": {"subject": "api-prod", "predicate": "hosts_service", "object": "auth-service", "cardinality": "multi",
+               "statement": "api-prod hosts auth-service.", "valid_from": "2026-07-01T00:00:00Z",
+               "source": "Infra Wiki", "source_kind": "wiki", "trust": 0.9, "observed_at": "2026-10-02T09:30:00Z"}
+    },
+    {
+      "step": 5, "title": "PagerDuty: Priya on call for databases", "expect": "ADD",
+      "fact": {"subject": "acme-infra", "predicate": "on_call", "object": "priya", "context": {"system": "database"},
+               "statement": "Priya is on call for database incidents.", "valid_from": "2026-10-05T00:00:00Z",
+               "source": "PagerDuty", "source_kind": "system", "trust": 0.9, "observed_at": "2026-10-05T08:00:00Z"}
+    },
+    {
+      "step": 6, "title": "PagerDuty: Ravi on call for the API", "expect": "COEXIST",
+      "fact": {"subject": "acme-infra", "predicate": "on_call", "object": "ravi", "context": {"system": "api"},
+               "statement": "Ravi is on call for API incidents.", "valid_from": "2026-10-05T00:00:00Z",
+               "source": "PagerDuty", "source_kind": "system", "trust": 0.9, "observed_at": "2026-10-05T08:05:00Z"}
+    },
+    {
+      "step": 7, "title": "Wiki: postgres-main backs up daily at 02:00", "expect": "ADD",
+      "fact": {"subject": "postgres-main", "predicate": "backup_schedule", "object": "daily at 02:00",
+               "statement": "postgres-main backups run daily at 02:00.", "valid_from": "2026-09-01T00:00:00Z",
+               "source": "Infra Wiki", "source_kind": "wiki", "trust": 0.9, "observed_at": "2026-10-10T09:00:00Z"}
+    },
+    {
+      "step": 8, "title": "Slack repeats: api-prod is on 3.10", "expect": "CORROBORATE",
+      "fact": {"subject": "api-prod", "predicate": "python_version", "object": "3.10", "statement": "api-prod is on Python 3.10.",
+               "valid_from": "2026-10-15T00:00:00Z", "source": "#infra Slack", "source_kind": "chat", "trust": 0.7, "observed_at": "2026-10-15T11:00:00Z"}
+    },
+    {
+      "step": 9, "title": "Deploy bot: api-prod upgraded to 3.12", "expect": "REPLACE",
+      "fact": {"subject": "api-prod", "predicate": "python_version", "object": "3.12", "statement": "api-prod runs Python 3.12.",
+               "valid_from": "2026-11-18T00:00:00Z", "source": "Deploy Bot", "source_kind": "system", "trust": 0.95, "observed_at": "2026-11-20T07:00:00Z"}
+    },
+    {
+      "step": 10, "title": "Old 2024 runbook arrives late: Python 3.9", "expect": "COEXIST",
+      "fact": {"subject": "api-prod", "predicate": "python_version", "object": "3.9", "statement": "api-prod runs Python 3.9.",
+               "valid_from": "2024-03-01T00:00:00Z", "source": "Legacy Runbook (2024)", "source_kind": "doc", "trust": 0.8, "observed_at": "2026-11-22T10:00:00Z"}
+    },
+    {
+      "step": 11, "title": "Intern notes: api-prod runs 2.7", "expect": "REJECT",
+      "fact": {"subject": "api-prod", "predicate": "python_version", "object": "2.7", "statement": "api-prod runs Python 2.7.",
+               "valid_from": "2026-11-23T00:00:00Z", "source": "Intern scratch notes", "source_kind": "note", "trust": 0.3, "observed_at": "2026-11-23T15:00:00Z"}
+    },
+    {
+      "step": 12, "title": "Ticket: backups now 02:00 and 14:00", "expect": "MODIFY",
+      "fact": {"subject": "postgres-main", "predicate": "backup_schedule", "object": "daily at 02:00 and 14:00",
+               "statement": "postgres-main backups run daily at 02:00 and 14:00.", "valid_from": "2026-11-24T00:00:00Z",
+               "source": "Ops Tickets", "source_kind": "ticket", "trust": 0.75, "observed_at": "2026-11-24T09:00:00Z"}
+    },
+    {
+      "step": 13, "title": "Slack: api-prod is in ap-south-1", "expect": "ADD",
+      "fact": {"subject": "api-prod", "predicate": "region", "object": "ap-south-1", "statement": "api-prod is deployed in region ap-south-1.",
+               "valid_from": "2026-11-25T00:00:00Z", "source": "#infra Slack", "source_kind": "chat", "trust": 0.7, "observed_at": "2026-11-25T10:00:00Z"}
+    },
+    {
+      "step": 14, "title": "Ticket: api-prod is in us-east-1", "expect": "DISPUTE",
+      "fact": {"subject": "api-prod", "predicate": "region", "object": "us-east-1", "statement": "api-prod is deployed in region us-east-1.",
+               "valid_from": "2026-11-25T00:00:00Z", "source": "Ops Tickets", "source_kind": "ticket", "trust": 0.75, "observed_at": "2026-11-25T12:00:00Z"}
+    },
+    {
+      "step": 15, "title": "Free-text Slack message (LLM extraction)", "expect": "REPLACE", "requires_llm": true,
+      "text": {"text": "Heads up team: starting today, postgres-main backups run every 6 hours instead of the old schedule.",
+               "source": "#infra Slack", "source_kind": "chat", "trust": 0.7, "observed_at": "2026-11-28T09:00:00Z"}
+    }
+  ],
+  "questions": [
+    {"q": "What Python version does api-prod run?", "note": "Current: 3.12. Naive RAG mixes 3.9 / 3.10 / 3.12 / 2.7."},
+    {"q": "What Python version does api-prod run?", "as_of": "2026-11-01", "note": "Time travel: 3.10."},
+    {"q": "Who is on call for database incidents?", "context": {"system": "database"}, "note": "Priya (context-aware)."},
+    {"q": "When do postgres-main backups run?", "note": "Latest schedule, with history."},
+    {"q": "Which region is api-prod in?", "note": "Disputed: answer must say it's uncertain."},
+    {"q": "Is payments-service still certified on api-prod's runtime?", "note": "Flagged for review by the cascade."}
+  ]
+}

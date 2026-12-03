@@ -1,0 +1,20 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: memorymesh-db
+    environment:
+      POSTGRES_USER: memorymesh
+      POSTGRES_PASSWORD: memorymesh
+      POSTGRES_DB: memorymesh
+    ports:
+      - "5433:5432"   # 5433 on your Mac so it won't clash with any other Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/scripts/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memorymesh"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  pgdata:

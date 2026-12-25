@@ -1,0 +1,256 @@
+{
+  "generated_at": "2026-12-04T14:18:18.296772+00:00",
+  "mode": "structured",
+  "models": {
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "nli": "cross-encoder/nli-deberta-v3-small",
+    "llm": null
+  },
+  "per_category": 12,
+  "seconds": 19.0,
+  "overall": {
+    "cases": 120,
+    "memorymesh": {
+      "decision": 100.0,
+      "current": 100.0,
+      "time_travel": 100.0,
+      "clean_context": 100.0
+    },
+    "latest_wins": {
+      "decision": null,
+      "current": 50.0,
+      "time_travel": 0.0,
+      "clean_context": 70.0
+    },
+    "append_only": {
+      "decision": null,
+      "current": 20.0,
+      "time_travel": 0.0,
+      "clean_context": 30.0
+    }
+  },
+  "categories": {
+    "update": {
+      "label": "Newer fact replaces older one",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": 100.0,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 100.0,
+        "time_travel": 0.0,
+        "clean_context": 100.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": 0.0,
+        "clean_context": 0.0
+      }
+    },
+    "late_old": {
+      "label": "Old record arrives late (goes to history)",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": 100.0,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": 0.0,
+        "clean_context": 0.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": 0.0,
+        "clean_context": 0.0
+      }
+    },
+    "low_trust": {
+      "label": "Unreliable source contradicts trusted fact",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 0.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 0.0
+      }
+    },
+    "refine": {
+      "label": "New fact adds detail to old one",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": 100.0,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 100.0,
+        "time_travel": 0.0,
+        "clean_context": 100.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": 0.0,
+        "clean_context": 0.0
+      }
+    },
+    "multi": {
+      "label": "Attribute with several valid values",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      }
+    },
+    "context": {
+      "label": "Same attribute, different context",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 0.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 0.0
+      }
+    },
+    "corroborate": {
+      "label": "Same fact from a second source",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      }
+    },
+    "dispute": {
+      "label": "Equally trusted sources disagree",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      }
+    },
+    "override": {
+      "label": "More trusted source, same period",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 100.0,
+        "time_travel": null,
+        "clean_context": 100.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": null,
+        "clean_context": 0.0
+      }
+    },
+    "chain": {
+      "label": "Three successive updates",
+      "cases": 12,
+      "memorymesh": {
+        "decision": 100.0,
+        "current": 100.0,
+        "time_travel": 100.0,
+        "clean_context": 100.0
+      },
+      "latest_wins": {
+        "decision": null,
+        "current": 100.0,
+        "time_travel": 0.0,
+        "clean_context": 100.0
+      },
+      "append_only": {
+        "decision": null,
+        "current": 0.0,
+        "time_travel": 0.0,
+        "clean_context": 0.0
+      }
+    }
+  },
+  "failures": [],
+  "note": "Synthetic cases written to cover each conflict type; a functional benchmark, not real-world accuracy."
+}

@@ -395,8 +395,8 @@ class Engine:
                 seen.add(dep.id)
                 dep.needs_review = True
                 dep.review_reason = (
-                    f"Depends on #{root.id} ('{root.statement}'), which changed: {reason}."
-                    if depth == 1 else f"Indirectly depends on #{root.id}, which changed: {reason}."
+                    f"It relies on “{root.statement.rstrip('.')}”, which is no longer current ({reason})."
+                    if depth == 1 else f"It indirectly relies on “{root.statement.rstrip('.')}”, which is no longer current ({reason})."
                 )
                 dep.confidence = round(dep.confidence * (self.s.cascade_decay ** (1 / depth)), 3)
                 flagged.append(dep)

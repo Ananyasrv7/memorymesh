@@ -34,6 +34,8 @@ for ev in DEMO["events"]:
         print(f"-- step {ev['step']:>2} skipped (needs LLM key)")
         continue
     for dec in decs:
+        dec.input = {**(dec.input or {}), "demo_step": ev["step"]}  # so the dashboard knows this step was played
+        db.commit()
         total += 1
         good = dec.action == ev["expect"]
         passed += good

@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     # LLM providers (OpenAI-compatible endpoints). Groq first, Gemini as backup.
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     groq_base_url: str = "https://api.groq.com/openai/v1"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     nli_contradiction_threshold: float = 0.85
     nli_entailment_threshold: float = 0.85
     cascade_decay: float = 0.6
+    relevance_margin: float = 0.15     # retrieval keeps memories within this cosine distance of the best hit
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 

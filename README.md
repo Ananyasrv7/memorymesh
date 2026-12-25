@@ -60,7 +60,7 @@ vector similarity. Answers cite memory ids (e.g. `[M8]`).
 
 ## Stack
 
-FastAPI · PostgreSQL 16 + pgvector (HNSW index) · SQLAlchemy 2 · sentence-transformers
+FastAPI · PostgreSQL 16 + pgvector (HNSW index) · SQLAlchemy 2 · React + Vite (react-force-graph) · sentence-transformers
 (`BAAI/bge-small-en-v1.5` embeddings, `cross-encoder/nli-deberta-v3-small` NLI, both run locally on CPU) ·
 Groq / Gemini via OpenAI-compatible APIs (extraction and answer wording only) · Docker Compose · pytest
 
@@ -83,6 +83,22 @@ python -m scripts.demo_cli      # runs the demo story with the real models, prin
 uvicorn app.main:app --reload   # API at http://localhost:8000, docs at http://localhost:8000/docs
 ```
 
+Dashboard (needs Node 18+), in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev                     # open http://localhost:5173
+```
+
+Benchmark:
+
+```bash
+cd backend
+python -m scripts.benchmark                  # 120 generated conflicts, structured facts
+python -m scripts.benchmark --text --per 3   # end to end: plain sentences through LLM extraction (slow, rate-limited)
+```
+
 Tests (offline, no keys or model downloads needed):
 
 ```bash
@@ -103,6 +119,36 @@ cd backend && pytest -q
 
 Step through it via `POST /api/demo/step`, or run it all with `POST /api/demo/run`.
 
+## Dashboard
+
+- **Incoming facts**: replay the Acme feed one fact at a time; every decision appears with its explanation.
+- **Truth over time**: each fact is a lane, each version a bar. Drag the time cursor to see what was true on any day,
+  or switch to *what we knew then* to see only what MemoryMesh had learned by that date.
+- **Memory graph**: entities, facts and typed links (replaced, refined, coexists, contradicts, depends on).
+- **Ask**: the same question answered by plain vector RAG and by MemoryMesh, side by side, at the selected time.
+- **Review**: disputes MemoryMesh refused to guess on, and facts flagged because something they depend on changed.
+- **Fact**: full provenance for any memory: source, trust, confidence, every decision and every version.
+- **Benchmark**: results of the benchmark below.
+
+## Benchmark
+
+`backend/app/benchmark.py` generates conflicts of ten kinds (update, late-arriving old record, low-trust contradiction,
+refinement, multi-valued attribute, different context, corroboration, equal-trust dispute, higher-trust override,
+three-step chain) and compares three memory strategies on the same facts:
+
+- **MemoryMesh**
+- **Latest-wins store**: overwrites a fact with whatever arrived last (a common key-value memory design)
+- **Plain vector RAG**: keeps every statement and hands the matches to the LLM
+
+Metrics: the right set of values today, the right values for a past date, whether anything outdated or wrong reaches
+the LLM, and (for MemoryMesh) whether it chose the expected action.
+
+The cases are synthetic and were written to cover each conflict type, so they test that the conflict handling works
+as designed. They are not a measure of real-world accuracy. The `--text` mode is the harder test: facts arrive as
+plain sentences and must survive LLM extraction first.
+
+Results: _run `python -m scripts.benchmark` and add the table here._
+
 ## API (main endpoints)
 
 | Method | Path | Purpose |
@@ -116,6 +162,7 @@ Step through it via `POST /api/demo/step`, or run it all with `POST /api/demo/ru
 | GET | `/api/decisions` | Audit log |
 | GET/POST | `/api/review`, `/api/review/{id}` | Review inbox: resolve disputes, confirm/retire flagged memories |
 | GET/POST | `/api/demo`, `/api/demo/step`, `/api/demo/run`, `/api/demo/reset` | Demo scenario |
+| GET/POST | `/api/benchmark`, `/api/benchmark/run` | Benchmark results / run it |
 
 ## Related work
 
@@ -126,7 +173,8 @@ input; explicit REJECT/DISPUTE states with a human review inbox; and dependency-
 
 ## Third-party components and disclosure
 
-- Models: `BAAI/bge-small-en-v1.5`, `cross-encoder/nli-deberta-v3-small` (Hugging Face), Llama 3.3 70B via Groq, Gemini via Google AI Studio.
-- Libraries: FastAPI, SQLAlchemy, pgvector, sentence-transformers, OpenAI Python SDK.
+- Models: `BAAI/bge-small-en-v1.5`, `cross-encoder/nli-deberta-v3-small` (Hugging Face), gpt-oss-120b via Groq, Gemini via Google AI Studio.
+- Libraries: FastAPI, SQLAlchemy, pgvector, sentence-transformers, OpenAI Python SDK, React, Vite, react-force-graph, d3-force.
+- Fonts: Instrument Sans and Instrument Serif (SIL Open Font License, via Fontsource).
 - Development was AI-assisted (Claude).
 - The demo company "Acme" and all of its data are fictional.

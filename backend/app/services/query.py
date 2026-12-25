@@ -1,11 +1,14 @@
 """Context- and time-aware retrieval, plus a naive-RAG baseline for comparison."""
 from __future__ import annotations
 
+import re
+
 from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..models import Memory
 from .embeddings import get_embedder
 from .engine import d, utcnow
@@ -46,9 +49,15 @@ def search(db: Session, question: str, as_of=None, known_at=None, context=None, 
     if mode == "naive":
         # Plain vector RAG: every chunk ever stored, no notion of time, status or trust.
         return db.scalars(ordered.limit(top_k)).all()
-    rows = db.scalars(ordered.limit(300)).all()
+    dist = Memory.embedding.cosine_distance(qv).label("dist")
+    rows = db.execute(select(Memory, dist).order_by(dist).limit(300)).all()
     ctx = {k.lower(): v.lower() for k, v in (context or {}).items()}
-    return [m for m in rows if visible(m, as_of, known_at) and context_ok(m, ctx)][:top_k]
+    hits = [(m, d_) for m, d_ in rows if visible(m, as_of, known_at) and context_ok(m, ctx)]
+    if not hits:
+        return []
+    best = hits[0][1]
+    # keep only memories about as relevant as the best match, so unrelated facts don't clutter answers
+    return [m for m, d_ in hits if d_ <= best + settings.relevance_margin][:top_k]
 
 
 MM_SYSTEM = """You answer questions using ONLY the memory records provided.
@@ -94,10 +103,17 @@ def answer(db: Session, question: str, mems: list[Memory], history: dict[str, li
 
     if llm.available:
         try:
-            return llm.chat(system, user).strip(), True
+            return clean(llm.chat(system, user)), True
         except Exception:
             pass
     return _fallback(mems, mode), False
+
+
+def clean(text: str) -> str:
+    text = re.sub(r"[【\[]\s*(M\d+)(?:†[^】\]]*)?\s*[】\]]", r"[\1]", text)
+    for ch in ("\u2011", "\u2010", "\u2012", "\u00ad"):
+        text = text.replace(ch, "-")
+    return text.replace("\u202f", " ").replace("\u00a0", " ").strip()
 
 
 def _fallback(mems: list[Memory], mode: str) -> str:

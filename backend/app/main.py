@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from . import benchmark as bench
 from .config import settings
 from .db import get_db, init_db
 from .models import Decision, Memory, MemoryEdge, Source
@@ -183,6 +184,22 @@ def query(body: QueryIn, db: Session = Depends(get_db)):
         memories=[MemoryOut.model_validate(m) for m in mems],
         history={k: [MemoryOut.model_validate(v) for v in vs] for k, vs in history.items()},
     )
+
+
+# ---------------------------------------------------------------- benchmark
+@app.get("/api/benchmark")
+def benchmark_results():
+    res = bench.load()
+    if res is None:
+        raise HTTPException(404, "No benchmark results yet. Run: python -m scripts.benchmark")
+    return res
+
+
+@app.post("/api/benchmark/run")
+def benchmark_run(per_category: int = 12):
+    res = bench.run(per_category, "structured", progress=lambda *_: None)
+    bench.save(res)
+    return res
 
 
 # ---------------------------------------------------------------- demo scenario

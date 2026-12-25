@@ -110,3 +110,12 @@ def test_same_time_higher_trust_overrides(client):
     r = client.post("/api/ingest/fact", json={**base, "object": "bob", "source": "CMDB", "source_kind": "system"}).json()
     assert r["decision"]["action"] == "REPLACE"
     assert by_obj(client, "db-1", "alice")["status"] == "rejected"
+
+
+def test_benchmark_structured():
+    from app.benchmark import run
+
+    res = run(per_category=3, progress=lambda *_: None)
+    mm = res["overall"]["memorymesh"]
+    assert mm["decision"] == 100.0 and mm["current"] == 100.0 and mm["time_travel"] == 100.0
+    assert res["overall"]["append_only"]["current"] < 50

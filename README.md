@@ -176,5 +176,4 @@ input; explicit REJECT/DISPUTE states with a human review inbox; and dependency-
 - Models: `BAAI/bge-small-en-v1.5`, `cross-encoder/nli-deberta-v3-small` (Hugging Face), gpt-oss-120b via Groq, Gemini via Google AI Studio.
 - Libraries: FastAPI, SQLAlchemy, pgvector, sentence-transformers, OpenAI Python SDK, React, Vite, react-force-graph, d3-force.
 - Fonts: Instrument Sans and Instrument Serif (SIL Open Font License, via Fontsource).
-- Development was AI-assisted (Claude).
 - The demo company "Acme" and all of its data are fictional.
